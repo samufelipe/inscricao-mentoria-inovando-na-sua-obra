@@ -84,6 +84,21 @@ const usePaleta = () => React.useContext(PaletaCtx);
    Tudo que é da Black passa pela variável `black`.
    ═══════════════════════════════════════ */
 const BLACK_FIM = new Date("2026-11-30T23:59:59-03:00");
+
+/* Checkout da Hotmart. Desde 30/11 os botões de compra abrem direto aqui (pedido do Samuel), na mesma aba,
+   levando as UTMs e o src/sck da visita para a Hotmart atribuir a venda à campanha certa. */
+const CHECKOUT_BASE = "https://pay.hotmart.com/Y93975016X?off=m6qyf6ov&checkoutMode=10";
+const PARAMS_DO_ANUNCIO = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src", "sck"];
+function urlCheckout() {
+  if (typeof window === "undefined") return CHECKOUT_BASE;
+  const url = new URL(CHECKOUT_BASE);
+  const daVisita = new URLSearchParams(window.location.search);
+  for (const p of PARAMS_DO_ANUNCIO) {
+    const v = daVisita.get(p);
+    if (v) url.searchParams.set(p, v);
+  }
+  return url.toString();
+}
 const BLACK = {
   parcelas:   "12x de R$ 186,16",
   avista:     "R$ 1.800,00",
@@ -442,6 +457,7 @@ function BlackChip({ onClick }: { onClick: () => void }) {
 
 export default function Home() {
   const black = useBlackAtiva();
+  const [checkout] = useState(urlCheckout);
   const C = black ? C_BLACK : C_NORMAL;
   const [stickyNav,    setStickyNav]    = useState(false);
   const [showMobileCTA,setShowMobileCTA] = useState(false);
@@ -512,14 +528,14 @@ export default function Home() {
             <img src={black ? imgLogoClaro : imgLogo} alt="Inovando na Sua Obra" className={black ? "h-9 min-[360px]:h-10 sm:h-12 object-contain" : "h-[46px] object-contain"} />
           </button>
           {black && <BlackChip onClick={() => scrollTo("pricing")} />}
-          <button onClick={() => scrollTo("pricing")}
-            className="hidden md:flex items-center gap-2 px-6 py-2.5 text-xs font-bold tracking-[0.15em] uppercase transition-colors"
+          <a href={checkout}
+            className="text-center hidden md:flex items-center gap-2 px-6 py-2.5 text-xs font-bold tracking-[0.15em] uppercase transition-colors"
             style={{ backgroundColor: C.green, color: C.white }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
           >
             {black ? "Garantir minha vaga" : "Quero me inscrever"}
-          </button>
+          </a>
         </div>
       </header>
 
@@ -613,15 +629,14 @@ export default function Home() {
                     </div>
                   )}
                   <div className="flex flex-col gap-2.5">
-                    <button
-                      onClick={() => scrollTo("pricing")}
-                      className="w-full flex items-center justify-center gap-2.5 px-6 py-3.5 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
+                    <a href={checkout}
+                      className="text-center w-full flex items-center justify-center gap-2.5 px-6 py-3.5 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
                       style={{ backgroundColor: C.green, color: C.white }}
                       onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
                       onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
                     >
                       {black ? "Garantir minha vaga na última turma" : "Quero meu acesso agora"} <ArrowRight className="w-4 h-4" />
-                    </button>
+                    </a>
                   </div>
                   <p className="flex items-center justify-center gap-1.5 text-xs" style={{ color: C.muted }}>
                     <Lock className="w-3.5 h-3.5" /> Pagamento 100% Seguro pela Hotmart
@@ -1024,16 +1039,15 @@ export default function Home() {
           </div>
 
           <Reveal className="flex justify-center mt-10">
-            <button
-              onClick={() => scrollTo("pricing")}
-              className="inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
+            <a href={checkout}
+              className="text-center inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
               style={{ backgroundColor: C.green, color: C.white }}
               onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
             >
               {black ? "Essa sou eu. Quero entrar na última turma" : "Essa sou eu — quero garantir minha vaga"}
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </Reveal>
         </div>
       </section>
@@ -1162,16 +1176,15 @@ export default function Home() {
 
           {/* CTA abaixo dos 3 blocos */}
           <Reveal className="text-center mt-12">
-            <button
-              onClick={() => scrollTo("pricing")}
-              className="inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
+            <a href={checkout}
+              className="text-center inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4 cursor-pointer"
               style={{ backgroundColor: C.green, color: C.white }}
               onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
               onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
             >
               {black ? "Quero garantir minha vaga" : "Quero meu acesso"}
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </Reveal>
         </div>
       </section>
@@ -1478,8 +1491,7 @@ export default function Home() {
 
                 {/* Divider + CTAs */}
                 <div className="mt-7 pt-6 space-y-3" style={{ borderTop: `1px solid ${C.border}` }}>
-                  <a href="https://pay.hotmart.com/Y93975016X?off=m6qyf6ov&checkoutMode=10"
-                    target="_blank" rel="noopener noreferrer"
+                  <a href={checkout}
                     className={black
                       ? "flex items-center justify-center gap-2.5 w-full py-4 px-4 text-center font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"
                       : "flex items-center justify-center gap-2.5 w-full py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"}
@@ -1576,16 +1588,15 @@ export default function Home() {
               <p className="text-sm" style={{ color: C.muted }}>
                 Sem risco. Sem perguntas. Seu investimento está protegido.
               </p>
-              <button
-                onClick={() => scrollTo("pricing")}
-                className="inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"
+              <a href={checkout}
+                className="text-center inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"
                 style={{ backgroundColor: C.green, color: C.white }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
               >
                 Garantir minha vaga agora
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
             </Reveal>
           </div>
         </div>
@@ -1631,16 +1642,15 @@ export default function Home() {
               {black ? `Ainda tem dúvidas? Fale com a gente antes de ${BLACK.prazoCurto}, quando a última turma fecha.` : "Ainda tem dúvidas? Fale com a gente antes de decidir."}
             </p>
             <div className="flex flex-col sm:flex-row gap-3 items-center">
-              <button
-                onClick={() => scrollTo("pricing")}
-                className="inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"
+              <a href={checkout}
+                className="text-center inline-flex items-center gap-2.5 px-8 py-4 font-bold text-sm tracking-widest uppercase transition-all hover:gap-4"
                 style={{ backgroundColor: C.green, color: C.white }}
                 onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
                 onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
               >
                 Garantir minha vaga
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </a>
               <a href="https://wa.me/551155717229?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20Mentoria%20Inovando%20Na%20Sua%20Obra%20e%20tenho%20algumas%20d%C3%BAvidas%20sobre%20a%20mentoria."
                 target="_blank" rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 text-sm font-semibold hover:underline underline-offset-2"
@@ -1752,15 +1762,14 @@ export default function Home() {
             </p>
             <p className="text-[10px] mt-0.5" style={{ color: black ? "rgba(252,238,225,0.72)" : "rgba(255,255,255,0.35)" }}>{black ? `ou ${BLACK.avista} à vista` : "ou R$ 2.700,00 à vista"}</p>
           </div>
-          <button
-            onClick={() => scrollTo("pricing")}
-            className="px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors"
+          <a href={checkout}
+            className="text-center px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors"
             style={{ backgroundColor: C.green, color: C.white }}
             onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = C.greenDark)}
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = C.green)}
           >
             Garantir Vaga
-          </button>
+          </a>
         </div>
       </div>
     </div>
